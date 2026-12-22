@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cargar tiempo · Pasada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cargar-tiempo.css">
+</head>
+<body>
+<main class="pantalla">
+
+  <header class="encabezado">
+    <h1>Cargar tiempo</h1>
+    <p>Si te olvidás un parcial, dejalo vacío.</p>
+  </header>
+  <div class="corcho" aria-hidden="true"></div>
+
+  <form id="form" novalidate>
+
+    <div class="campo">
+      <label class="etiqueta" for="fecha">Fecha</label>
+      <input type="date" id="fecha" name="fecha">
+    </div>
+
+    <fieldset class="pileta">
+      <legend>Pileta</legend>
+      <div class="opciones">
+        <label><input type="radio" name="pileta" value="25" checked><span>25 m</span></label>
+        <label><input type="radio" name="pileta" value="50"><span>50 m</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Estilo</legend>
+      <div class="opciones">
+        <label><input type="radio" name="estilo" value="crol" checked><span>Crol</span></label>
+        <label><input type="radio" name="estilo" value="espalda"><span>Espalda</span></label>
+        <label><input type="radio" name="estilo" value="pecho"><span>Pecho</span></label>
+        <label><input type="radio" name="estilo" value="mariposa"><span>Mariposa</span></label>
+        <label><input type="radio" name="estilo" value="combinado"><span>Combinado</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="distancias">
+      <legend>Prueba (metros)</legend>
+      <div class="opciones" id="distancias"></div>
+    </fieldset>
+
+    <fieldset class="tipo">
+      <legend>Tipo de trabajo</legend>
+      <div class="opciones">
+        <label><input type="radio" name="tipo" value="completo" checked><span>Completo</span></label>
+        <label><input type="radio" name="tipo" value="brazada"><span>Brazada</span></label>
+        <label><input type="radio" name="tipo" value="patada"><span>Patada</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Material (podés elegir varios)</legend>
+      <div class="opciones">
+        <label><input type="checkbox" name="material" value="ninguno" checked><span>Ninguno</span></label>
+        <label><input type="checkbox" name="material" value="aletas"><span>Aletas</span></label>
+        <label><input type="checkbox" name="material" value="manoplas"><span>Manoplas</span></label>
+        <label><input type="checkbox" name="material" value="pull-buoy"><span>Pull buoy</span></label>
+        <label><input type="checkbox" name="material" value="tabla"><span>Tabla</span></label>
+        <label><input type="checkbox" name="material" value="snorkel"><span>Snorkel</span></label>
+        <label><input type="checkbox" name="material" value="paracaidas"><span>Paracaídas</span></label>
+        <label><input type="checkbox" name="material" value="liga"><span>Liga</span></label>
+      </div>
+      <p class="ayuda" id="nota-material" aria-live="polite"></p>
+    </fieldset>
+
+    <div class="tablero">
+      <label for="tiempo">Tiempo</label>
+      <input id="tiempo" name="tiempo" type="text" inputmode="decimal" autocomplete="off" placeholder="0:00.00">
+      <p class="ayuda">Minutos, segundos y centésimas. Ej: 1:05.32</p>
+    </div>
+
+    <fieldset id="parciales">
+      <legend>Parciales</legend>
+      <div class="opciones" id="intervalos"></div>
+      <p class="ayuda" id="ayuda-parciales">Anotá lo que marcaba el reloj al pasar, no cada tramo suelto.</p>
+      <div class="parciales-grilla" id="grilla"></div>
+      <p class="contador" id="contador" aria-live="polite"></p>
+    </fieldset>
+
+    <div class="campo">
+      <label class="etiqueta" for="comentarios">Comentarios</label>
+      <textarea id="comentarios" name="comentarios" placeholder="Cómo te fue, cómo te sentiste, qué cambiarías"></textarea>
+    </div>
+
+    <div class="barra-guardar">
+      <button type="submit" class="guardar">Guardar tiempo</button>
+    </div>
+  </form>
+</main>
+
+<script>
+  // JS solo para la demo: la lógica real se hace después en React.
+  const DISTANCIAS = [25, 50, 100, 200, 400, 800, 1500];
+  const form = document.getElementById('form');
+  const contDist = document.getElementById('distancias');
+  const contInt = document.getElementById('intervalos');
+  const grilla = document.getElementById('grilla');
+  const contador = document.getElementById('contador');
+  const ayudaParciales = document.getElementById('ayuda-parciales');
+  let intervaloElegido = null; // null = usar el sugerido
+
+  // Fecha de hoy por defecto (hora local, no UTC)
+  const hoy = new Date();
+  document.getElementById('fecha').value =
+    `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+
+  // Botones de distancia
+  contDist.innerHTML = DISTANCIAS.map(d =>
+    `<label><input type="radio" name="distancia" value="${d}" ${d === 100 ? 'checked' : ''}><span>${d}</span></label>`
+  ).join('');
+
+  const pileta = () => Number(form.pileta.value);
+  const distancia = () => Number(form.distancia.value);
+
+  // Material: selección múltiple, con opciones bloqueadas según el tipo de trabajo
+  const BLOQUEADOS = {
+    completo: ['tabla', 'pull-buoy', 'liga'],
+    brazada: ['ninguno', 'aletas', 'tabla'],
+    patada: ['ninguno', 'pull-buoy', 'liga', 'manoplas'],
+  };
+  // Materiales que no se pueden desmarcar mientras el tipo esté elegido
+  const OBLIGATORIOS = {
+    completo: [],
+    brazada: ['pull-buoy'],
+    patada: ['tabla'],
+  };
+  const NOTAS_MATERIAL = {
+    completo: 'En completo no se usan tabla, pull buoy ni liga.',
+    brazada: 'En brazada el pull buoy es obligatorio. No se usan aletas ni tabla.',
+    patada: 'En patada la tabla es obligatoria. No se usan pull buoy, liga ni manoplas.',
+  };
+  const cajasMaterial = () => [...form.querySelectorAll('input[name="material"]')];
+  const cajaMaterial = valor => cajasMaterial().find(c => c.value === valor);
+
+  // Si no queda nada elegido y "Ninguno" está permitido, lo marca
+  function asegurarMaterial() {
+    const ninguno = cajaMaterial('ninguno');
+    if (!cajasMaterial().some(c => c.checked) && !ninguno.disabled) ninguno.checked = true;
+  }
+
+  function aplicarBloqueos() {
+    const tipo = form.tipo.value;
+    cajasMaterial().forEach(c => {
+      const bloqueado = BLOQUEADOS[tipo].includes(c.value);
+      c.disabled = bloqueado;
+      if (bloqueado) c.checked = false;
+      if (OBLIGATORIOS[tipo].includes(c.value)) c.checked = true;
+    });
+    // Si hay un obligatorio marcado, "Ninguno" ya no corresponde
+    if (OBLIGATORIOS[tipo].length) cajaMaterial('ninguno').checked = false;
+    asegurarMaterial();
+    document.getElementById('nota-material').textContent = NOTAS_MATERIAL[tipo];
+  }
+
+  function cambioMaterial(caja) {
+    if (caja.value === 'ninguno' && caja.checked) {
+      cajasMaterial().forEach(c => { if (c !== caja) c.checked = false; }); // "Ninguno" excluye al resto
+    } else if (caja.checked) {
+      cajaMaterial('ninguno').checked = false;
+    }
+    // Los obligatorios del tipo elegido no se pueden desmarcar
+    OBLIGATORIOS[form.tipo.value].forEach(v => { cajaMaterial(v).checked = true; });
+    asegurarMaterial();
+  }
+
+  // Intervalos posibles: múltiplos del largo de pileta que dividen la prueba
+  function opcionesIntervalo(p, d) {
+    const base = p === 25 ? [25, 50, 100] : [50, 100];
+    return base.filter(i => i < d && d % i === 0);
+  }
+  function sugerido(opts, d) {
+    const preferido = d <= 100 ? 25 : d >= 400 ? 100 : 50;
+    return opts.includes(preferido) ? preferido : opts[0];
+  }
+
+  function dibujar() {
+    const p = pileta(), d = distancia();
+    const opts = opcionesIntervalo(p, d);
+
+    if (opts.length === 0) {
+      contInt.innerHTML = '';
+      grilla.innerHTML = '';
+      ayudaParciales.hidden = true;
+      contador.textContent = `En ${d} m con pileta de ${p} m no hay parciales para anotar.`;
+      return;
+    }
+    ayudaParciales.hidden = false;
+
+    if (intervaloElegido !== 0 && !opts.includes(intervaloElegido)) {
+      intervaloElegido = null;
+    }
+    const activo = intervaloElegido === null ? sugerido(opts, d) : intervaloElegido;
+
+    contInt.innerHTML =
+      opts.map(i => `<label><input type="radio" name="intervalo" value="${i}" ${i === activo ? 'checked' : ''}><span>Cada ${i} m</span></label>`).join('') +
+      `<label><input type="radio" name="intervalo" value="0" ${activo === 0 ? 'checked' : ''}><span>Sin parciales</span></label>`;
+
+    grilla.innerHTML = '';
+    if (activo === 0) { contador.textContent = ''; return; }
+
+    // Acumulados: el último punto (la distancia total) es el campo "Tiempo",
+    // así que solo se piden los puntos intermedios.
+    for (let m = activo; m < d; m += activo) {
+      grilla.insertAdjacentHTML('beforeend',
+        `<label class="parcial"><span>A los ${m} m</span>
+         <input type="text" inputmode="decimal" autocomplete="off" placeholder="0:00.00" aria-label="Tiempo acumulado a los ${m} metros"></label>`);
+    }
+    actualizarContador();
+  }
+
+  function actualizarContador() {
+    const inputs = grilla.querySelectorAll('input');
+    if (!inputs.length) return;
+    const cargados = [...inputs].filter(i => i.value.trim() !== '').length;
+    contador.textContent = `${cargados} de ${inputs.length} parciales cargados`;
+  }
+
+  form.addEventListener('change', e => {
+    if (e.target.name === 'intervalo') intervaloElegido = Number(e.target.value);
+    if (e.target.name === 'tipo') aplicarBloqueos();
+    if (e.target.name === 'material') cambioMaterial(e.target);
+    if (['pileta', 'distancia', 'intervalo'].includes(e.target.name)) dibujar();
+  });
+  grilla.addEventListener('input', actualizarContador);
+  form.addEventListener('submit', e => e.preventDefault()); // demo: no guarda nada
+
+  aplicarBloqueos();
+  dibujar();
+</script>
+</body>
+</html>

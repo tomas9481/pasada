@@ -1,0 +1,215 @@
+/* Pantalla "Cargar tiempo" - Pasada
+   Paleta: pileta de entrenamiento (baldosa, agua profunda, corcho de carril) */
+
+:root {
+  --baldosa: #EAF4F4;
+  --agua: #0A3442;
+  --carril: #1B9AAA;
+  --boya: #FFC83D;
+  --linea: #BCD6D8;
+  --tinta: #14252B;
+  --blanco: #FFFFFF;
+  --radio: 14px;
+  --fuente-texto: "Figtree", system-ui, sans-serif;
+  --fuente-numeros: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--baldosa);
+  color: var(--tinta);
+  font-family: var(--fuente-texto);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.pantalla {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 18px 0;
+}
+
+/* Encabezado */
+.encabezado h1 {
+  margin: 0;
+  font-family: var(--fuente-numeros);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--agua);
+}
+.encabezado p { margin: 6px 0 0; color: #3d5961; }
+
+/* Corcho de carril: separa el encabezado del formulario */
+.corcho {
+  height: 10px;
+  margin: 16px 0 22px;
+  border-radius: 5px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--carril) 0 28px,
+    var(--blanco) 28px 56px,
+    var(--boya) 56px 84px,
+    var(--blanco) 84px 112px
+  );
+}
+
+/* Campos */
+.campo, fieldset { margin: 0 0 22px; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+
+legend, .etiqueta {
+  display: block;
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--agua);
+}
+.ayuda { margin: 6px 0 0; font-size: 14px; color: #4b6870; }
+
+input[type="date"], textarea, .parcial input {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 14px;
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: var(--tinta);
+  font: inherit;
+}
+textarea { min-height: 96px; resize: vertical; }
+
+/* Opciones tipo botón (radios) */
+.opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.opciones label { position: relative; }
+.opciones input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.opciones span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  min-width: 54px;
+  padding: 0 18px;
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  font-weight: 600;
+  transition: background-color .12s, color .12s, border-color .12s;
+}
+.opciones input:checked + span {
+  background: var(--agua);
+  border-color: var(--agua);
+  color: var(--blanco);
+}
+.opciones input:focus-visible + span {
+  outline: 3px solid var(--carril);
+  outline-offset: 2px;
+}
+
+/* Opción no disponible según el tipo de trabajo */
+.opciones input:disabled { cursor: not-allowed; }
+.opciones input:disabled + span {
+  background: transparent;
+  border-style: dashed;
+  color: #7f979d;
+  text-decoration: line-through;
+}
+.ayuda:empty { display: none; }
+
+.pileta .opciones label, .tipo .opciones label { flex: 1; }
+.pileta .opciones span { font-family: var(--fuente-numeros); font-size: 26px; font-weight: 700; }
+
+.distancias .opciones { display: grid; grid-template-columns: repeat(4, 1fr); }
+.distancias .opciones span { padding: 0; font-family: var(--fuente-numeros); font-size: 24px; font-weight: 700; }
+
+/* Tablero de cronometraje */
+.tablero {
+  margin-bottom: 22px;
+  padding: 14px 16px 16px;
+  border-radius: 18px;
+  background: var(--agua);
+  color: var(--blanco);
+}
+.tablero label { display: block; color: #BFE3E8; font-weight: 700; font-size: 16px; }
+.tablero input {
+  display: block;
+  width: 100%;
+  padding: 4px 0 0;
+  border: 0;
+  border-bottom: 2px solid #2B5A6A;
+  background: transparent;
+  color: var(--boya);
+  font-family: var(--fuente-numeros);
+  font-weight: 700;
+  font-size: 76px;
+  line-height: 1.1;
+  text-align: center;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.tablero input::placeholder { color: #3E6F7F; }
+.tablero input:focus { outline: none; border-bottom-color: var(--boya); }
+.tablero .ayuda { color: #9CC9D1; text-align: center; }
+
+/* Parciales (acumulados) */
+.parciales-grilla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.parcial span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: #3d5961;
+}
+.parcial input {
+  font-family: var(--fuente-numeros);
+  font-weight: 600;
+  font-size: 26px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.contador { margin: 10px 0 0; font-size: 14px; color: #4b6870; }
+
+input:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--carril);
+  outline-offset: 1px;
+}
+
+/* Botón guardar fijo abajo */
+.barra-guardar {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -18px;
+  padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--baldosa) 70%, rgba(234, 244, 244, 0));
+}
+.guardar {
+  width: 100%;
+  min-height: 62px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--boya);
+  color: var(--agua);
+  font: 700 20px var(--fuente-texto);
+  cursor: pointer;
+}
+.guardar:active { transform: translateY(1px); }
+.guardar:focus-visible { outline: 3px solid var(--agua); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .opciones span { transition: none; }
+}

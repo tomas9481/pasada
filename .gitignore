@@ -1,0 +1,10 @@
+node_modules
+.claude/
+.env
+.env.*
+dist
+*.log
+
+# pruebas que no subo
+mockup/
+union.py

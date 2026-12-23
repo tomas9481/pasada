@@ -11,11 +11,17 @@ empezado. boceto escrito en html y css + la funcion de que permite cargar el tie
   - src/tiempo.ts: función que convierte "1:05.32" en 6532 centésimas
 
 ## Cómo verlo 
-estos comandos permiten ver la funcion
+estos comandos permiten ver la funcion 
+'''
 cd pasada
 npm install
 npx vitest run 
+''' 
+Para ver la maqueta, abrí `diseno/cargar-tiempo.html` en el navegador.
 
+## decsiones 
+ -  El tiempo se guarda como entero en centésimas, para ordenar y promediar fácil.
+  - Dos tiempos solo se comparan si coinciden estilo, tipo, distancia, pileta, contexto y material.
 
 ## Stack previsto
 (React, TypeScript, Vite, Supabase)

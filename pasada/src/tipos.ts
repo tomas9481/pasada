@@ -1,6 +1,6 @@
 export type Estilo = "crol"|"espalda" | "pecho" | "mariposa" | "combinado" 
 export type TipoDeTrabajo = "completo" | "brazada" | "patada" 
-export type Material = "ninguno" | "aletas" | "manoplas" | "snorkel" |"paracaidas" | "pull_buoy" | "tabla" | "liga" 
+export type Material = "aletas" | "manoplas" | "snorkel" |"paracaidas" | "pull_buoy" | "tabla" | "liga" 
 export type Pileta = 25 | 50    
 export type Contexto = "entrenamiento" | "competencia"
 

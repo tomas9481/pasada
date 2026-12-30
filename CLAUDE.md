@@ -54,11 +54,13 @@ Ejemplo: 100 crol en 1:05 con aletas NO es una mejora frente a 1:10 sin aletas.
 - **perfiles:** id (el mismo del usuario que inicia sesión), nombre
 - **entrenadores:** perfil_id (se carga a mano en Supabase; desde la app no se puede escribir)
 - **entrenamientos:** id, perfil_id, fecha, pileta_m, contexto
-- **pasadas:** id, perfil_id, entrenamiento_id, estilo, tipo, distancia_m, material, tiempo_cs
+- **pasadas:** id, perfil_id, entrenamiento_id, estilo, tipo, distancia_m, material, tiempo_cs 
+
 
 Decisiones:
 - El tiempo se guarda como **entero en centésimas**. Ejemplo: 1:05.32 = 6532. Así se ordena y promedia sin líos; el formato `m:ss.cc` se arma al mostrarlo.
-- Los id son UUID, para poder crearlos en el celular sin conexión más adelante.
+- Los id son UUID, para poder crearlos en el celular sin conexión más adelante. 
+ninguno= lista vacia
 
 ## 6. Permisos y privacidad (obligatorio)
 - Cada nadador ve, carga, corrige y borra **solo sus tiempos**.

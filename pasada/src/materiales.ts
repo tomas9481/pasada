@@ -43,6 +43,34 @@ export function ajustarMateriales(
   //
   const permitidos = elegidos.filter((m) => !estaBloqueado(tipo, m))
   // Set no admite repetidos: si la tabla ya estaba, no se duplica
-  const sinRepetir = new Set([...permitidos, ...OBLIGATORIO[tipo]])
+  const sinRepetir = new Set([...permitidos, ...OBLIGATORIO[tipo]]) 
+  // lo ordena 
   return ordenarMateriales([...sinRepetir])
+}
+
+// Agrega el material si no estaba elegido, o lo saca si ya estaba.
+// Un bloqueado se ignora y un obligatorio no se puede sacar.
+// Siempre devuelve una lista nueva y ordenada.
+export function alternarMaterial(
+  tipo: TipoDeTrabajo,
+  elegidos: Material[],
+  material: Material,
+): Material[] {
+  // 1. bloqueado: se ignora
+  if (estaBloqueado(tipo, material)) {
+    return ordenarMateriales(elegidos)
+  }
+
+  // 2. ya estaba elegido
+  if (elegidos.includes(material)) {
+    // 2a. obligatorio: no se puede sacar
+    if (esObligatorio(tipo, material)) {
+      return ordenarMateriales(elegidos)
+    }
+    // 2b. se saca: nos quedamos con todos los que NO son este
+    return ordenarMateriales(elegidos.filter((m) => m !== material))
+  }
+
+  // 3. no estaba: se agrega
+  return ordenarMateriales([...elegidos, material])
 }

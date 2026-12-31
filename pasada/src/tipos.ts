@@ -14,6 +14,8 @@ export type Pasada ={
  materiales : Material[]
  tiempoCs : number | null
  contexto : Contexto
+ fecha: string          // "AAAA-MM-DD", en hora local
+ comentarios: string    // texto libre, "" si no escribió nada
 }
 
 

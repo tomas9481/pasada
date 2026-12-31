@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { textoACentesimas, centesimasATexto } from './tiempo'
 import type { Pileta, Estilo, TipoDeTrabajo, Material, Contexto, Pasada } from './tipos'
 import { ajustarMateriales, alternarMaterial } from './materiales'
+import { fechaLocal } from './fecha'
 import Opciones from './Opciones'
 import SelectorMateriales from './SelectorMateriales'
 
@@ -21,15 +22,19 @@ function CargarTiempo() {
   const [trabajo, setTrabajo] = useState<TipoDeTrabajo>("completo")
   const [materiales, setMateriales] = useState<Material[]>([]) // [] = sin material
   const [contexto, setContexto] = useState<Contexto>("entrenamiento") // por ahora siempre entrenamiento
+  // La fecha arranca en el día de hoy (hora local) y se puede cambiar.
+  // () => ... hace que se calcule una sola vez, al armar el componente.
+  const [fecha, setFecha] = useState(() => fechaLocal())
+  const [comentarios, setComentarios] = useState("")
   const [pasadas, setPasadas] = useState<Pasada[]>([]) // las pasadas guardadas (en memoria)
   const centesimas = textoACentesimas(texto)
 
-  // Solo se guarda con un tiempo válido. Vacío o inválido (ej: "abc") => centesimas es null.
+  // Solo se guarda con un tiempo válido (vacío o "abc" dan null) y con una fecha.
   // (Guardar sin tiempo, como serie incompleta, queda para cuando haya series: Fase 4)
-  const puedeGuardar = centesimas !== null
+  const puedeGuardar = centesimas !== null && fecha !== ""
 
   function guardar() {
-    if (centesimas === null) return
+    if (centesimas === null || fecha === "") return
     const nueva: Pasada = {
       estilo,
       tipo: trabajo,
@@ -38,10 +43,15 @@ function CargarTiempo() {
       materiales,
       tiempoCs: centesimas,
       contexto,
+      fecha,
+      comentarios,
     }
     // No se modifica la lista: se arma una nueva con la pasada al final
     setPasadas([...pasadas, nueva])
-    setTexto("") // se vacía el tiempo para cargar el siguiente
+    // Se vacían el tiempo y el comentario (son de ESTA pasada).
+    // La fecha queda: en un entrenamiento todas las pasadas son del mismo día.
+    setTexto("")
+    setComentarios("")
   }
 
   // Al cambiar el tipo hay que actualizar DOS estados: el tipo y los materiales
@@ -62,6 +72,7 @@ function CargarTiempo() {
 
   return (
     <div>
+      <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
       <input value={texto} onChange={(e) => setTexto(e.target.value)} />
       <p>{mensaje}</p>
       <Opciones opciones={PILETAS} elegida={pileta} alElegir={setPileta} sufijo=" m" />
@@ -74,6 +85,11 @@ function CargarTiempo() {
         alTocar={(material) => setMateriales(alternarMaterial(trabajo, materiales, material))}
       />
       <Opciones opciones={CONTEXTOS} elegida={contexto} alElegir={setContexto} />
+      <textarea
+        placeholder="Comentarios: cómo te fue"
+        value={comentarios}
+        onChange={(e) => setComentarios(e.target.value)}
+      />
 
       <button onClick={guardar} disabled={!puedeGuardar}>Guardar</button>
 
@@ -83,9 +99,10 @@ function CargarTiempo() {
         {/* key = posición: por ahora Pasada no tiene id */}
         {pasadas.map((p, i) => (
           <li key={i}>
-            {p.estilo} {p.distanciaM} m ({p.tipo}, pileta {p.pileta} m, {p.contexto}),{" "}
+            {p.fecha}: {p.estilo} {p.distanciaM} m ({p.tipo}, pileta {p.pileta} m, {p.contexto}),{" "}
             {p.materiales.length === 0 ? "sin material" : p.materiales.join(", ")}:{" "}
             {p.tiempoCs === null ? "Sin tiempo" : centesimasATexto(p.tiempoCs)}
+            {p.comentarios !== "" ? ` (${p.comentarios})` : ""}
           </li>
         ))}
       </ul>

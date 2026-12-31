@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { textoACentesimas } from './tiempo'
-import type { Pileta, Estilo, TipoDeTrabajo } from './tipos'
+import type { Pileta, Estilo, TipoDeTrabajo, Material } from './tipos'
+import { ajustarMateriales, alternarMaterial } from './materiales'
 import Opciones from './Opciones'
+import SelectorMateriales from './SelectorMateriales'
 
 // Las listas son constantes: van afuera del componente
 const PILETAS: Pileta[] = [25, 50]
@@ -16,7 +18,15 @@ function CargarTiempo() {
   const [estilo, setEstilo] = useState<Estilo>("crol")
   const [distancia, setDistancia] = useState<number>(100)
   const [trabajo, setTrabajo] = useState<TipoDeTrabajo>("completo")
+  const [materiales, setMateriales] = useState<Material[]>([]) // [] = sin material
   const centesimas = textoACentesimas(texto)
+
+  // Al cambiar el tipo hay que actualizar DOS estados: el tipo y los materiales
+  // (la selección se corrige sola: saca bloqueados y agrega obligatorios)
+  function cambiarTrabajo(nuevo: TipoDeTrabajo) {
+    setTrabajo(nuevo)
+    setMateriales(ajustarMateriales(nuevo, materiales))
+  }
 
   let mensaje: string
   if (texto === "") {
@@ -34,7 +44,12 @@ function CargarTiempo() {
       <Opciones opciones={PILETAS} elegida={pileta} alElegir={setPileta} sufijo=" m" />
       <Opciones opciones={ESTILOS} elegida={estilo} alElegir={setEstilo} />
       <Opciones opciones={DISTANCIAS} elegida={distancia} alElegir={setDistancia} sufijo=" m" />
-      <Opciones opciones={TRABAJO} elegida={trabajo} alElegir={setTrabajo} />
+      <Opciones opciones={TRABAJO} elegida={trabajo} alElegir={cambiarTrabajo} />
+      <SelectorMateriales
+        tipo={trabajo}
+        elegidos={materiales}
+        alTocar={(material) => setMateriales(alternarMaterial(trabajo, materiales, material))}
+      />
     </div>
   )
 }

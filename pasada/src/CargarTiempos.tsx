@@ -3,13 +3,13 @@ import { textoACentesimas, centesimasATexto } from './tiempo'
 import type { Pileta, Estilo, TipoDeTrabajo, Material, Contexto, Pasada } from './tipos'
 import { ajustarMateriales, alternarMaterial } from './materiales'
 import { fechaLocal } from './fecha'
+import { distanciasPosibles, ajustarDistancia } from './distancias'
 import Opciones from './Opciones'
 import SelectorMateriales from './SelectorMateriales'
 
 // Las listas son constantes: van afuera del componente
 const PILETAS: Pileta[] = [25, 50]
 const ESTILOS: Estilo[] = ["crol", "espalda", "pecho", "mariposa", "combinado"]
-const DISTANCIAS: number[] = [25, 50, 100, 200, 400, 800, 1500]
 const TRABAJO: TipoDeTrabajo[] = ["completo", "brazada", "patada"]
 const CONTEXTOS: Contexto[] = ["entrenamiento", "competencia"]
 
@@ -54,6 +54,18 @@ function CargarTiempo() {
     setComentarios("")
   }
 
+  // Las distancias dependen del estilo y de la pileta: si cambia alguno de los dos,
+  // la distancia elegida se corrige sola (igual que los materiales con el tipo)
+  function cambiarEstilo(nuevo: Estilo) {
+    setEstilo(nuevo)
+    setDistancia(ajustarDistancia(nuevo, pileta, distancia))
+  }
+
+  function cambiarPileta(nueva: Pileta) {
+    setPileta(nueva)
+    setDistancia(ajustarDistancia(estilo, nueva, distancia))
+  }
+
   // Al cambiar el tipo hay que actualizar DOS estados: el tipo y los materiales
   // (la selección se corrige sola: saca bloqueados y agrega obligatorios)
   function cambiarTrabajo(nuevo: TipoDeTrabajo) {
@@ -75,9 +87,14 @@ function CargarTiempo() {
       <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
       <input value={texto} onChange={(e) => setTexto(e.target.value)} />
       <p>{mensaje}</p>
-      <Opciones opciones={PILETAS} elegida={pileta} alElegir={setPileta} sufijo=" m" />
-      <Opciones opciones={ESTILOS} elegida={estilo} alElegir={setEstilo} />
-      <Opciones opciones={DISTANCIAS} elegida={distancia} alElegir={setDistancia} sufijo=" m" />
+      <Opciones opciones={PILETAS} elegida={pileta} alElegir={cambiarPileta} sufijo=" m" />
+      <Opciones opciones={ESTILOS} elegida={estilo} alElegir={cambiarEstilo} />
+      <Opciones
+        opciones={distanciasPosibles(estilo, pileta)}
+        elegida={distancia}
+        alElegir={setDistancia}
+        sufijo=" m"
+      />
       <Opciones opciones={TRABAJO} elegida={trabajo} alElegir={cambiarTrabajo} />
       <SelectorMateriales
         tipo={trabajo}

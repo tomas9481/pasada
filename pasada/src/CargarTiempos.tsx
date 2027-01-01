@@ -129,6 +129,17 @@ function CargarTiempo() {
     setMateriales(ajustarMateriales(nuevo, materiales))
   }
 
+  // En competencia no hay materiales ni se distingue brazada/patada: se nada la prueba completa.
+  // Al pasar a competencia se deja "completo" y sin material, así lo que se guarda
+  // es siempre consistente (y se puede comparar con otras pasadas completas).
+  function cambiarContexto(nuevo: Contexto) {
+    setContexto(nuevo)
+    if (nuevo === "competencia") {
+      setTrabajo("completo")
+      setMateriales([])
+    }
+  }
+
   let mensaje: string
   if (digitos === "") {
     mensaje = "Escribí un tiempo para guardar"
@@ -151,13 +162,18 @@ function CargarTiempo() {
         alElegir={cambiarDistancia}
         sufijo=" m"
       />
-      <Opciones opciones={TRABAJO} elegida={trabajo} alElegir={cambiarTrabajo} />
-      <SelectorMateriales
-        tipo={trabajo}
-        elegidos={materiales}
-        alTocar={(material) => setMateriales(alternarMaterial(trabajo, materiales, material))}
-      />
-      <Opciones opciones={CONTEXTOS} elegida={contexto} alElegir={setContexto} />
+      <Opciones opciones={CONTEXTOS} elegida={contexto} alElegir={cambiarContexto} />
+      {/* Tipo de trabajo y materiales: solo en entrenamiento */}
+      {contexto === "entrenamiento" ? (
+        <div>
+          <Opciones opciones={TRABAJO} elegida={trabajo} alElegir={cambiarTrabajo} />
+          <SelectorMateriales
+            tipo={trabajo}
+            elegidos={materiales}
+            alTocar={(material) => setMateriales(alternarMaterial(trabajo, materiales, material))}
+          />
+        </div>
+      ) : null}
 
       {/* Parciales: opcionales. Si no hay intervalos posibles (ej: 25 m) no aparece nada */}
       {intervalos.length > 0 ? (
@@ -206,8 +222,11 @@ function CargarTiempo() {
         {/* key = posición: por ahora Pasada no tiene id */}
         {pasadas.map((p, i) => (
           <li key={i}>
-            {p.fecha}: {p.estilo} {p.distanciaM} m ({p.tipo}, pileta {p.pileta} m, {p.contexto}),{" "}
-            {p.materiales.length === 0 ? "sin material" : p.materiales.join(", ")}:{" "}
+            {p.fecha}: {p.estilo} {p.distanciaM} m ({p.contexto === "entrenamiento" ? `${p.tipo}, ` : ""}pileta {p.pileta} m, {p.contexto})
+            {p.contexto === "entrenamiento"
+              ? `, ${p.materiales.length === 0 ? "sin material" : p.materiales.join(", ")}`
+              : ""}
+            :{" "}
             {p.tiempoCs === null ? "Sin tiempo" : centesimasATexto(p.tiempoCs)}
             {p.parciales.length > 0
               ? ` [parciales: ${p.parciales.map((c) => (c === null ? "-" : centesimasATexto(c))).join(" / ")}]`

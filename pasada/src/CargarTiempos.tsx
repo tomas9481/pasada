@@ -1,5 +1,4 @@
 ﻿import { useState } from 'react'
-import { centesimasATexto } from './tiempo'
 import { digitosACentesimas } from './digitosTiempo'
 import type { Pileta, Estilo, TipoDeTrabajo, Material, Contexto, Pasada } from './tipos'
 import { ajustarMateriales, alternarMaterial } from './materiales'
@@ -14,6 +13,8 @@ import {
 import Opciones from './Opciones'
 import SelectorMateriales from './SelectorMateriales'
 import EntradaTiempo from './EntradaTiempo'
+import TarjetaPasada from './TarjetaPasada'
+import './CargarTiempos.css'
 
 // Las listas son constantes: van afuera del componente
 const PILETAS: Pileta[] = [25, 50]
@@ -30,7 +31,7 @@ function CargarTiempo() {
   const [distancia, setDistancia] = useState<number>(100)
   const [trabajo, setTrabajo] = useState<TipoDeTrabajo>("completo")
   const [materiales, setMateriales] = useState<Material[]>([]) // [] = sin material
-  const [contexto, setContexto] = useState<Contexto>("entrenamiento") // por ahora siempre entrenamiento
+  const [contexto, setContexto] = useState<Contexto>("entrenamiento")
   // La fecha arranca en el día de hoy (hora local) y se puede cambiar.
   // () => ... hace que se calcule una sola vez, al armar el componente.
   const [fecha, setFecha] = useState(() => fechaLocal())
@@ -140,102 +141,134 @@ function CargarTiempo() {
     }
   }
 
-  let mensaje: string
+  // Texto de ayuda debajo del tiempo
+  const tiempoConError = digitos !== "" && centesimas === null
+  let ayudaTiempo: string
   if (digitos === "") {
-    mensaje = "Escribí un tiempo para guardar"
+    ayudaTiempo = "Los dígitos entran por la derecha: 1, 0, 5, 3 y 2 dan 1:05.32"
   } else if (centesimas === null) {
-    mensaje = "Tiempo inválido: los segundos van de 00 a 59"
+    ayudaTiempo = "Tiempo inválido: los segundos van de 00 a 59"
   } else {
-    mensaje = `Centésimas: ${centesimas}`
+    ayudaTiempo = ""
   }
 
   return (
-    <div>
-      <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
-      <EntradaTiempo etiqueta="Tiempo" digitos={digitos} alCambiar={setDigitos} />
-      <p>{mensaje}</p>
-      <Opciones opciones={PILETAS} elegida={pileta} alElegir={cambiarPileta} sufijo=" m" />
-      <Opciones opciones={ESTILOS} elegida={estilo} alElegir={cambiarEstilo} />
-      <Opciones
-        opciones={distanciasPosibles(estilo, pileta)}
-        elegida={distancia}
-        alElegir={cambiarDistancia}
-        sufijo=" m"
-      />
-      <Opciones opciones={CONTEXTOS} elegida={contexto} alElegir={cambiarContexto} />
-      {/* Tipo de trabajo y materiales: solo en entrenamiento */}
-      {contexto === "entrenamiento" ? (
-        <div>
-          <Opciones opciones={TRABAJO} elegida={trabajo} alElegir={cambiarTrabajo} />
-          <SelectorMateriales
-            tipo={trabajo}
-            elegidos={materiales}
-            alTocar={(material) => setMateriales(alternarMaterial(trabajo, materiales, material))}
+    <main className="pantalla">
+      <header className="encabezado">
+        <h1>Cargar tiempo</h1>
+        <p>Si te olvidás un parcial, dejalo vacío.</p>
+      </header>
+      <div className="corcho" aria-hidden="true" />
+
+      <div className="formulario">
+        <div className="campo">
+          <label className="etiqueta" htmlFor="fecha">Fecha</label>
+          <input id="fecha" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+        </div>
+
+        <Opciones titulo="Contexto" clase="contexto" opciones={CONTEXTOS} elegida={contexto} alElegir={cambiarContexto} />
+        <Opciones titulo="Pileta" clase="pileta" opciones={PILETAS} elegida={pileta} alElegir={cambiarPileta} sufijo=" m" />
+        <Opciones titulo="Estilo" opciones={ESTILOS} elegida={estilo} alElegir={cambiarEstilo} />
+        <Opciones
+          titulo="Prueba (metros)"
+          clase="distancias"
+          opciones={distanciasPosibles(estilo, pileta)}
+          elegida={distancia}
+          alElegir={cambiarDistancia}
+        />
+
+        {/* Tipo de trabajo y materiales: solo en entrenamiento */}
+        {contexto === "entrenamiento" ? (
+          <>
+            <Opciones titulo="Tipo de trabajo" clase="tipo" opciones={TRABAJO} elegida={trabajo} alElegir={cambiarTrabajo} />
+            <SelectorMateriales
+              tipo={trabajo}
+              elegidos={materiales}
+              alTocar={(material) => setMateriales(alternarMaterial(trabajo, materiales, material))}
+            />
+          </>
+        ) : null}
+
+        <EntradaTiempo
+          variante="tablero"
+          etiqueta="Tiempo"
+          digitos={digitos}
+          alCambiar={setDigitos}
+          ayuda={ayudaTiempo}
+          hayError={tiempoConError}
+        />
+
+        {/* Parciales: opcionales. Si no hay intervalos posibles (ej: 25 m) no aparece nada */}
+        {intervalos.length > 0 ? (
+          <fieldset className="grupo parciales">
+            <legend>Parciales</legend>
+            <button
+              type="button"
+              className="boton-secundario"
+              aria-expanded={quiereParciales}
+              onClick={() => setQuiereParciales(!quiereParciales)}
+            >
+              {quiereParciales ? "No anotar parciales" : "¿Querés anotar los parciales?"}
+            </button>
+            {mostrarParciales ? (
+              <div className="parciales-detalle">
+                <Opciones
+                  titulo="Cada cuántos metros"
+                  opciones={intervalos}
+                  elegida={intervaloActivo}
+                  alElegir={cambiarIntervalo}
+                  sufijo=" m"
+                />
+                <p className="ayuda">Anotá lo que marcaba el reloj al pasar, no cada tramo suelto.</p>
+                <div className="parciales-grilla">
+                  {puntos.map((metros) => (
+                    <EntradaTiempo
+                      key={metros}
+                      etiqueta={`A los ${metros} m`}
+                      digitos={parcialesDigitos[metros] ?? ""}
+                      alCambiar={(nuevos) => cambiarParcial(metros, nuevos)}
+                    />
+                  ))}
+                </div>
+                <p className="contador">{parcialesCargados} de {puntos.length} parciales cargados</p>
+                {!parcialesOk ? (
+                  <p className="aviso">Cada parcial tiene que ser mayor que el anterior y menor que el tiempo total.</p>
+                ) : null}
+              </div>
+            ) : null}
+          </fieldset>
+        ) : null}
+
+        <div className="campo">
+          <label className="etiqueta" htmlFor="comentarios">Comentarios</label>
+          <textarea
+            id="comentarios"
+            placeholder="Cómo te fue, cómo te sentiste, qué cambiarías"
+            value={comentarios}
+            onChange={(e) => setComentarios(e.target.value)}
           />
         </div>
-      ) : null}
 
-      {/* Parciales: opcionales. Si no hay intervalos posibles (ej: 25 m) no aparece nada */}
-      {intervalos.length > 0 ? (
-        <div>
-          <button onClick={() => setQuiereParciales(!quiereParciales)}>
-            {quiereParciales ? "No anotar parciales" : "¿Querés anotar los parciales?"}
+        <div className="barra-guardar">
+          <button type="button" className="guardar" onClick={guardar} disabled={!puedeGuardar}>
+            Guardar tiempo
           </button>
-          {mostrarParciales ? (
-            <div>
-              <p>Cada cuántos metros:</p>
-              <Opciones
-                opciones={intervalos}
-                elegida={intervaloActivo}
-                alElegir={cambiarIntervalo}
-                sufijo=" m"
-              />
-              <p>Anotá lo que marcaba el reloj al pasar, no cada tramo suelto.</p>
-              {puntos.map((metros) => (
-                <EntradaTiempo
-                  key={metros}
-                  etiqueta={`A los ${metros} m`}
-                  digitos={parcialesDigitos[metros] ?? ""}
-                  alCambiar={(nuevos) => cambiarParcial(metros, nuevos)}
-                />
-              ))}
-              <p>{parcialesCargados} de {puntos.length} parciales cargados</p>
-              {!parcialesOk ? (
-                <p>Cada parcial tiene que ser mayor que el anterior y menor que el tiempo total.</p>
-              ) : null}
-            </div>
-          ) : null}
         </div>
-      ) : null}
+      </div>
 
-      <textarea
-        placeholder="Comentarios: cómo te fue"
-        value={comentarios}
-        onChange={(e) => setComentarios(e.target.value)}
-      />
-
-      <button onClick={guardar} disabled={!puedeGuardar}>Guardar</button>
-
-      <h2>Mis tiempos</h2>
-      {pasadas.length === 0 ? <p>Todavía no cargaste ninguna pasada.</p> : null}
-      <ul>
-        {/* key = posición: por ahora Pasada no tiene id */}
-        {pasadas.map((p, i) => (
-          <li key={i}>
-            {p.fecha}: {p.estilo} {p.distanciaM} m ({p.contexto === "entrenamiento" ? `${p.tipo}, ` : ""}pileta {p.pileta} m, {p.contexto})
-            {p.contexto === "entrenamiento"
-              ? `, ${p.materiales.length === 0 ? "sin material" : p.materiales.join(", ")}`
-              : ""}
-            :{" "}
-            {p.tiempoCs === null ? "Sin tiempo" : centesimasATexto(p.tiempoCs)}
-            {p.parciales.length > 0
-              ? ` [parciales: ${p.parciales.map((c) => (c === null ? "-" : centesimasATexto(c))).join(" / ")}]`
-              : ""}
-            {p.comentarios !== "" ? ` (${p.comentarios})` : ""}
-          </li>
-        ))}
-      </ul>
-    </div>
+      <section className="lista">
+        <h2>Mis tiempos</h2>
+        {pasadas.length === 0 ? (
+          <p className="vacio">Todavía no cargaste ninguna pasada. Completá el formulario y tocá Guardar tiempo.</p>
+        ) : null}
+        <ul className="tarjetas">
+          {/* key = posición: por ahora Pasada no tiene id */}
+          {pasadas.map((pasada, i) => (
+            <TarjetaPasada key={i} pasada={pasada} />
+          ))}
+        </ul>
+      </section>
+    </main>
   )
 }
 

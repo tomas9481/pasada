@@ -1,0 +1,259 @@
+/* Pantalla "Cargar tiempo" (basada en diseno/cargar-tiempo.css) */
+
+.pantalla {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 18px 0;
+}
+
+/* Encabezado */
+.encabezado h1 {
+  margin: 0;
+  font-family: var(--fuente-numeros);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--agua);
+}
+.encabezado p { margin: 6px 0 0; color: var(--secundario); }
+
+/* Corcho de carril: separa el encabezado del formulario */
+.corcho {
+  height: 10px;
+  margin: 16px 0 22px;
+  border-radius: 5px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--carril) 0 28px,
+    var(--blanco) 28px 56px,
+    var(--boya) 56px 84px,
+    var(--blanco) 84px 112px
+  );
+}
+
+/* Campos */
+.campo, .grupo { margin: 0 0 22px; }
+.grupo { border: 0; padding: 0; min-width: 0; }
+
+legend, .etiqueta {
+  display: block;
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--agua);
+}
+.ayuda { margin: 6px 0 0; font-size: 14px; color: #4b6870; }
+.ayuda:empty { display: none; }
+.aviso { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: #9B2C1A; }
+
+input[type="date"], textarea {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 14px;
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: var(--tinta);
+}
+textarea { min-height: 96px; resize: vertical; }
+
+/* Opciones tipo botón */
+.opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.opcion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  min-width: 54px;
+  padding: 0 18px;
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: var(--tinta);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .12s, color .12s, border-color .12s;
+}
+.opcion.activa {
+  background: var(--agua);
+  border-color: var(--agua);
+  color: var(--blanco);
+}
+
+/* Opción no disponible según el tipo de trabajo */
+.opcion:disabled {
+  background: transparent;
+  border-style: dashed;
+  color: var(--apagado);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+/* Material obligatorio: está elegido y no se puede sacar (no es lo mismo que bloqueado) */
+.opcion.obligatoria:disabled {
+  background: var(--agua);
+  border: 2px solid var(--agua);
+  color: var(--blanco);
+  text-decoration: none;
+  cursor: default;
+}
+.opcion.obligatoria::after {
+  content: "obligatorio";
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: none;
+  color: #BFE3E8;
+}
+
+.pileta .opcion, .tipo .opcion, .contexto .opcion { flex: 1; }
+.pileta .opcion { font-family: var(--fuente-numeros); font-size: 26px; font-weight: 700; }
+
+.distancias .opciones { display: grid; grid-template-columns: repeat(4, 1fr); }
+.distancias .opcion { padding: 0; font-family: var(--fuente-numeros); font-size: 24px; font-weight: 700; }
+
+/* Tablero de cronometraje: lo más importante de la pantalla */
+.tablero {
+  margin-bottom: 22px;
+  padding: 14px 16px 16px;
+  border-radius: 18px;
+  background: var(--agua);
+  color: var(--blanco);
+}
+.tablero label { display: block; color: #BFE3E8; font-weight: 700; font-size: 16px; }
+.tablero input {
+  display: block;
+  width: 100%;
+  padding: 4px 0 0;
+  border: 0;
+  border-bottom: 2px solid #2B5A6A;
+  background: transparent;
+  color: var(--boya);
+  font-family: var(--fuente-numeros);
+  font-weight: 700;
+  font-size: 76px;
+  line-height: 1.1;
+  text-align: center;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.tablero input::placeholder { color: #3E6F7F; }
+.tablero input:focus { outline: none; border-bottom-color: var(--boya); }
+.tablero .ayuda { color: #9CC9D1; text-align: center; }
+.tablero .ayuda.error { color: #FFB4A3; font-weight: 600; }
+
+/* Parciales (acumulados) */
+.parciales legend { margin-bottom: 8px; }
+.boton-secundario {
+  min-height: 54px;
+  padding: 0 18px;
+  border: 2px solid var(--carril);
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--agua);
+  font-weight: 700;
+  cursor: pointer;
+}
+.parciales-detalle { margin-top: 16px; }
+.parciales-detalle .grupo { margin-bottom: 8px; }
+.parciales-detalle legend { font-size: 14px; font-weight: 600; color: var(--secundario); }
+.parciales-grilla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.parcial label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--secundario);
+}
+.parcial input {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 14px;
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: var(--tinta);
+  font-family: var(--fuente-numeros);
+  font-weight: 600;
+  font-size: 26px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.contador { margin: 10px 0 0; font-size: 14px; color: #4b6870; }
+
+/* Botón guardar fijo abajo (solo dentro del formulario, no sigue sobre la lista) */
+.barra-guardar {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -18px;
+  padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--baldosa) 70%, rgba(234, 244, 244, 0));
+}
+.guardar {
+  width: 100%;
+  min-height: 62px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--boya);
+  color: var(--agua);
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.guardar:active { transform: translateY(1px); }
+.guardar:disabled {
+  background: #D5E3E4;
+  color: #6E868C;
+  cursor: not-allowed;
+  transform: none;
+}
+.guardar:focus-visible { outline: 3px solid var(--agua); outline-offset: 3px; }
+
+/* Lista de pasadas guardadas */
+.lista { padding: 18px 0 40px; }
+.lista h2 {
+  margin: 0 0 12px;
+  font-family: var(--fuente-numeros);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--agua);
+}
+.vacio { margin: 0; color: #4b6870; }
+.tarjetas { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+
+/* El color del borde izquierdo dice el contexto: carril = entrenamiento, boya = competencia */
+.tarjeta {
+  padding: 12px 16px;
+  border: 2px solid var(--linea);
+  border-left: 8px solid var(--carril);
+  border-radius: var(--radio);
+  background: var(--blanco);
+}
+.tarjeta.competencia { border-left-color: var(--boya); }
+.tarjeta-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.prueba { margin: 0; font-weight: 700; color: var(--agua); }
+.detalle { margin: 2px 0 0; font-size: 14px; color: var(--secundario); }
+.tiempo-tarjeta {
+  font-family: var(--fuente-numeros);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1;
+  color: var(--agua);
+  font-variant-numeric: tabular-nums;
+}
+.parciales-tarjeta, .comentario-tarjeta { margin: 8px 0 0; font-size: 14px; color: var(--secundario); }
+.comentario-tarjeta { font-style: italic; }
+
+@media (prefers-reduced-motion: reduce) {
+  .opcion { transition: none; }
+}

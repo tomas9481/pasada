@@ -16,6 +16,9 @@ export type Pasada ={
  contexto : Contexto
  fecha: string          // "AAAA-MM-DD", en hora local
  comentarios: string    // texto libre, "" si no escribió nada
+ // tiempos ACUMULADOS en centésimas, en orden. null = casillero que quedó vacío.
+ // Lista vacía = no se anotaron parciales.
+ parciales: (number | null)[]
 }
 
 

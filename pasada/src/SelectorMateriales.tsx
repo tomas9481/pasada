@@ -34,7 +34,7 @@ function SelectorMateriales({ tipo, elegidos, alTocar }: Props) {
           {material}
         </button>
       ))}
-      {/* null no dibuja nada: "Sin material" aparece solo con la lista vacÃ­a */}
+      {/* null no dibuja nada: "Sin material" aparece solo con la lista vacía */}
       {elegidos.length === 0 ? <p>Sin material</p> : null}
     </div>
   )

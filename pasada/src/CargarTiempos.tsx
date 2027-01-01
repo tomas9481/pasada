@@ -1,11 +1,19 @@
-import { useState } from 'react'
-import { textoACentesimas, centesimasATexto } from './tiempo'
+﻿import { useState } from 'react'
+import { centesimasATexto } from './tiempo'
+import { digitosACentesimas } from './digitosTiempo'
 import type { Pileta, Estilo, TipoDeTrabajo, Material, Contexto, Pasada } from './tipos'
 import { ajustarMateriales, alternarMaterial } from './materiales'
 import { fechaLocal } from './fecha'
 import { distanciasPosibles, ajustarDistancia } from './distancias'
+import {
+  intervalosPosibles,
+  intervaloSugerido,
+  puntosParciales,
+  parcialesValidos,
+} from './parciales'
 import Opciones from './Opciones'
 import SelectorMateriales from './SelectorMateriales'
+import EntradaTiempo from './EntradaTiempo'
 
 // Las listas son constantes: van afuera del componente
 const PILETAS: Pileta[] = [25, 50]
@@ -14,8 +22,9 @@ const TRABAJO: TipoDeTrabajo[] = ["completo", "brazada", "patada"]
 const CONTEXTOS: Contexto[] = ["entrenamiento", "competencia"]
 
 function CargarTiempo() {
-  // (variable) texto = estado actual (lee); setTexto = función que lo cambia
-  const [texto, setTexto] = useState("")
+  // (variable) digitos = estado actual (lee); setDigitos = función que lo cambia.
+  // Del tiempo se guardan solo los dígitos ("10532"), el formato 1:05.32 se arma al mostrarlo.
+  const [digitos, setDigitos] = useState("")
   const [pileta, setPileta] = useState<Pileta>(25) // valor por defecto 25
   const [estilo, setEstilo] = useState<Estilo>("crol")
   const [distancia, setDistancia] = useState<number>(100)
@@ -27,14 +36,35 @@ function CargarTiempo() {
   const [fecha, setFecha] = useState(() => fechaLocal())
   const [comentarios, setComentarios] = useState("")
   const [pasadas, setPasadas] = useState<Pasada[]>([]) // las pasadas guardadas (en memoria)
-  const centesimas = textoACentesimas(texto)
 
-  // Solo se guarda con un tiempo válido (vacío o "abc" dan null) y con una fecha.
+  // Parciales (opcionales): si el nadador quiere anotarlos, cada cuántos metros,
+  // y los dígitos de cada casillero (la clave es el metro donde se anota, ej: 50)
+  const [quiereParciales, setQuiereParciales] = useState(false)
+  const [intervaloElegido, setIntervaloElegido] = useState<number | null>(null)
+  const [parcialesDigitos, setParcialesDigitos] = useState<Record<number, string>>({})
+
+  const centesimas = digitosACentesimas(digitos)
+
+  // Valores calculados a partir del estado (se recalculan solos en cada redibujado)
+  const intervalos = intervalosPosibles(pileta, distancia)
+  // Si no eligió intervalo (o el elegido ya no existe), se usa el sugerido
+  const intervaloActivo =
+    intervaloElegido !== null && intervalos.includes(intervaloElegido)
+      ? intervaloElegido
+      : intervaloSugerido(pileta, distancia)
+  const mostrarParciales = quiereParciales && intervaloActivo !== null
+  const puntos = mostrarParciales ? puntosParciales(distancia, intervaloActivo) : []
+  const parciales = puntos.map((metros) => digitosACentesimas(parcialesDigitos[metros] ?? ""))
+  const parcialesCargados = parciales.filter((p) => p !== null).length
+  const parcialesOk = parcialesValidos(parciales, centesimas)
+
+  // Solo se guarda con un tiempo válido (vacío o segundos de 60 para arriba dan null),
+  // con una fecha y con parciales válidos.
   // (Guardar sin tiempo, como serie incompleta, queda para cuando haya series: Fase 4)
-  const puedeGuardar = centesimas !== null && fecha !== ""
+  const puedeGuardar = centesimas !== null && fecha !== "" && parcialesOk
 
   function guardar() {
-    if (centesimas === null || fecha === "") return
+    if (centesimas === null || fecha === "" || !parcialesOk) return
     const nueva: Pasada = {
       estilo,
       tipo: trabajo,
@@ -45,13 +75,22 @@ function CargarTiempo() {
       contexto,
       fecha,
       comentarios,
+      parciales,
     }
     // No se modifica la lista: se arma una nueva con la pasada al final
     setPasadas([...pasadas, nueva])
-    // Se vacían el tiempo y el comentario (son de ESTA pasada).
+    // Se vacían el tiempo, los parciales y el comentario (son de ESTA pasada).
     // La fecha queda: en un entrenamiento todas las pasadas son del mismo día.
-    setTexto("")
+    setDigitos("")
+    setParcialesDigitos({})
     setComentarios("")
+  }
+
+  // Los parciales dependen de la pileta y la distancia: si cambia alguna,
+  // se borra lo que se había anotado (ya no corresponde a los mismos metros)
+  function reiniciarParciales() {
+    setIntervaloElegido(null)
+    setParcialesDigitos({})
   }
 
   // Las distancias dependen del estilo y de la pileta: si cambia alguno de los dos,
@@ -59,11 +98,28 @@ function CargarTiempo() {
   function cambiarEstilo(nuevo: Estilo) {
     setEstilo(nuevo)
     setDistancia(ajustarDistancia(nuevo, pileta, distancia))
+    reiniciarParciales()
   }
 
   function cambiarPileta(nueva: Pileta) {
     setPileta(nueva)
     setDistancia(ajustarDistancia(estilo, nueva, distancia))
+    reiniciarParciales()
+  }
+
+  function cambiarDistancia(nueva: number) {
+    setDistancia(nueva)
+    reiniciarParciales()
+  }
+
+  function cambiarIntervalo(nuevo: number) {
+    setIntervaloElegido(nuevo)
+    setParcialesDigitos({}) // los casilleros son otros, se empieza de cero
+  }
+
+  function cambiarParcial(metros: number, nuevos: string) {
+    // se copia el objeto y se cambia un solo casillero (no se modifica el original)
+    setParcialesDigitos({ ...parcialesDigitos, [metros]: nuevos })
   }
 
   // Al cambiar el tipo hay que actualizar DOS estados: el tipo y los materiales
@@ -74,10 +130,10 @@ function CargarTiempo() {
   }
 
   let mensaje: string
-  if (texto === "") {
+  if (digitos === "") {
     mensaje = "Escribí un tiempo para guardar"
   } else if (centesimas === null) {
-    mensaje = "Tiempo inválido"
+    mensaje = "Tiempo inválido: los segundos van de 00 a 59"
   } else {
     mensaje = `Centésimas: ${centesimas}`
   }
@@ -85,14 +141,14 @@ function CargarTiempo() {
   return (
     <div>
       <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
-      <input value={texto} onChange={(e) => setTexto(e.target.value)} />
+      <EntradaTiempo etiqueta="Tiempo" digitos={digitos} alCambiar={setDigitos} />
       <p>{mensaje}</p>
       <Opciones opciones={PILETAS} elegida={pileta} alElegir={cambiarPileta} sufijo=" m" />
       <Opciones opciones={ESTILOS} elegida={estilo} alElegir={cambiarEstilo} />
       <Opciones
         opciones={distanciasPosibles(estilo, pileta)}
         elegida={distancia}
-        alElegir={setDistancia}
+        alElegir={cambiarDistancia}
         sufijo=" m"
       />
       <Opciones opciones={TRABAJO} elegida={trabajo} alElegir={cambiarTrabajo} />
@@ -102,6 +158,40 @@ function CargarTiempo() {
         alTocar={(material) => setMateriales(alternarMaterial(trabajo, materiales, material))}
       />
       <Opciones opciones={CONTEXTOS} elegida={contexto} alElegir={setContexto} />
+
+      {/* Parciales: opcionales. Si no hay intervalos posibles (ej: 25 m) no aparece nada */}
+      {intervalos.length > 0 ? (
+        <div>
+          <button onClick={() => setQuiereParciales(!quiereParciales)}>
+            {quiereParciales ? "No anotar parciales" : "¿Querés anotar los parciales?"}
+          </button>
+          {mostrarParciales ? (
+            <div>
+              <p>Cada cuántos metros:</p>
+              <Opciones
+                opciones={intervalos}
+                elegida={intervaloActivo}
+                alElegir={cambiarIntervalo}
+                sufijo=" m"
+              />
+              <p>Anotá lo que marcaba el reloj al pasar, no cada tramo suelto.</p>
+              {puntos.map((metros) => (
+                <EntradaTiempo
+                  key={metros}
+                  etiqueta={`A los ${metros} m`}
+                  digitos={parcialesDigitos[metros] ?? ""}
+                  alCambiar={(nuevos) => cambiarParcial(metros, nuevos)}
+                />
+              ))}
+              <p>{parcialesCargados} de {puntos.length} parciales cargados</p>
+              {!parcialesOk ? (
+                <p>Cada parcial tiene que ser mayor que el anterior y menor que el tiempo total.</p>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
       <textarea
         placeholder="Comentarios: cómo te fue"
         value={comentarios}
@@ -119,6 +209,9 @@ function CargarTiempo() {
             {p.fecha}: {p.estilo} {p.distanciaM} m ({p.tipo}, pileta {p.pileta} m, {p.contexto}),{" "}
             {p.materiales.length === 0 ? "sin material" : p.materiales.join(", ")}:{" "}
             {p.tiempoCs === null ? "Sin tiempo" : centesimasATexto(p.tiempoCs)}
+            {p.parciales.length > 0
+              ? ` [parciales: ${p.parciales.map((c) => (c === null ? "-" : centesimasATexto(c))).join(" / ")}]`
+              : ""}
             {p.comentarios !== "" ? ` (${p.comentarios})` : ""}
           </li>
         ))}

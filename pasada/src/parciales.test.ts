@@ -22,14 +22,16 @@ it('100 m en pileta de 25: cada 25 o 50', () => {
 it('100 m en pileta de 50: cada 50', () => {
   expect(intervalosPosibles(50, 100)).toEqual([50])
 })
-it('200 m en pileta de 25: cada 25, 50 o 100', () => {
-  expect(intervalosPosibles(25, 200)).toEqual([25, 50, 100])
-})
-it('200 m en pileta de 50: cada 50 o 100', () => {
+it('200 m: cada 50 o 100 (sin el de 25), en cualquier pileta', () => {
+  expect(intervalosPosibles(25, 200)).toEqual([50, 100])
   expect(intervalosPosibles(50, 200)).toEqual([50, 100])
 })
-it('1500 m en pileta de 25: cada 25, 50 o 100', () => {
-  expect(intervalosPosibles(25, 1500)).toEqual([25, 50, 100])
+it('400, 800 y 1500 m: solo cada 100, en cualquier pileta', () => {
+  expect(intervalosPosibles(25, 400)).toEqual([100])
+  expect(intervalosPosibles(25, 800)).toEqual([100])
+  expect(intervalosPosibles(25, 1500)).toEqual([100])
+  expect(intervalosPosibles(50, 400)).toEqual([100])
+  expect(intervalosPosibles(50, 1500)).toEqual([100])
 })
 
 // ---- intervaloSugerido(pileta, distancia) ----

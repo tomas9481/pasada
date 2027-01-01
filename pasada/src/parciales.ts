@@ -2,8 +2,19 @@ import type { Pileta } from './tipos'
 
 // Cada cuántos metros se puede anotar un parcial.
 // Son múltiplos del largo de pileta, menores que la prueba, y la tienen que dividir exacto.
+// Para no llenar la pantalla de casilleros que nadie usa:
+// - 400 m o más: solo cada 100
+// - 200 m: cada 50 o 100
+// - 100 m o menos: cada 25 (solo en pileta de 25), 50 o 100
 export function intervalosPosibles(pileta: Pileta, distancia: number): number[] {
-  const candidatos = pileta === 25 ? [25, 50, 100] : [50, 100]
+  let candidatos: number[]
+  if (distancia >= 400) {
+    candidatos = [100]
+  } else if (distancia >= 200) {
+    candidatos = [50, 100]
+  } else {
+    candidatos = pileta === 25 ? [25, 50, 100] : [50, 100]
+  }
   return candidatos.filter((intervalo) => intervalo < distancia && distancia % intervalo === 0)
 }
 

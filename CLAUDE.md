@@ -53,8 +53,9 @@ Ejemplo: 100 crol en 1:05 con aletas NO es una mejora frente a 1:10 sin aletas.
 ## 5. Modelo de datos (borrador)
 - **perfiles:** id (el mismo del usuario que inicia sesión), nombre
 - **entrenadores:** perfil_id (se carga a mano en Supabase; desde la app no se puede escribir)
-- **entrenamientos:** id, perfil_id, fecha, pileta_m, contexto
-- **pasadas:** id, perfil_id, entrenamiento_id, estilo, tipo, distancia_m, material, tiempo_cs 
+- **pasadas:** id (UUID creado en el celular), perfil_id, fecha, pileta_m, contexto, estilo, tipo, distancia_m, materiales (arreglo de texto), tiempo_cs (obligatorio), parciales (arreglo de enteros, null = vacío), comentarios (texto, "" si no hay)
+
+Se sacó la tabla `entrenamientos`: la fecha, la pileta y el contexto van en cada pasada. El promedio del día no se guarda: se calcula al consultar, agrupando por fecha y por los parámetros de comparación.
 
 
 Decisiones:

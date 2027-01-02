@@ -1,0 +1,78 @@
+/* Pantalla de acceso, franja del usuario y cartel de confirmación */
+
+.acceso { margin-top: 22px; }
+.acceso input[type="text"],
+.acceso input[type="email"],
+.acceso input[type="password"] {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 14px;
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: var(--tinta);
+}
+/* el aviso de error reserva su lugar vacío: el botón no salta cuando aparece */
+.acceso .aviso { min-height: 1.4em; margin: 0 0 12px; }
+.acceso .aviso:empty { display: block; }
+
+/* Franja de arriba de Cargar tiempo */
+.barra-usuario {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 10px 18px 0;
+}
+.barra-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--agua);
+}
+.boton-salir {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--secundario);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Cartel de confirmación */
+.confirmar {
+  width: min(90vw, 400px);
+  padding: 22px 20px 20px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--blanco);
+  color: var(--tinta);
+}
+.confirmar::backdrop { background: rgba(10, 52, 66, 0.6); }
+.confirmar h2 {
+  margin: 0 0 8px;
+  font-family: var(--fuente-numeros);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--agua);
+}
+.confirmar p { margin: 0 0 20px; color: var(--secundario); }
+.confirmar-botones { display: flex; gap: 10px; }
+.confirmar-botones button { flex: 1; min-height: 54px; }
+.boton-confirmar {
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--agua);
+  color: var(--blanco);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Pantalla mientras se revisa si hay sesión */
+.cargando { margin: 40px 0; text-align: center; color: var(--secundario); }
